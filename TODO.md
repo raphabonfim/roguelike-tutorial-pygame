@@ -1,3 +1,8 @@
+technical stuff
+- [✅] Flyweight pattern for tiles
+- [ ] Engine Class (rendering, handling input)
+- [ ] walls w/ collision
+
 dungeon crawling 
 - [ ] labyrinthine
 - [ ] Monsters
@@ -7,17 +12,17 @@ dungeon crawling
 
 
 procedural generation
-- [ ] ROOMS
+- [✅] ROOMS
 	- [ ] perlin noise
 	- [ ] cellular automata (CA)
-	- [ ] simple room placement
+	- [✅] simple room placement
 	- [ ] Binary Space Partitioning (BSA)
 	- [ ] Wave-Function Collapse (harder)
 
 - [ ] CORRIDORS
 	- [ ] "comparing centers" (a take w/o pathfinding)
 	- [ ] drunkard's walk
-	- [ ] dog-leg algo
+	- [✅] dog-leg algo
 	- [ ] Delaunay triangulation
 	- [ ] A* pathfinding
 

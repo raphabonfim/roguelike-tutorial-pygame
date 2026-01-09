@@ -40,40 +40,53 @@ class GameMap:
         self.generate_rooms(ROOM_SIZE_MIN, ROOM_SIZE_MAX)
 
     def generate_map(self):
-        self.map_data = [["#" for _ in range(self.height)] for _ in range(self.width)]
+        wall_type = TileFactory.get_tile_type("#", spr_dict["wall"], False, False)
+        self.map_data = [
+            [wall_type for _ in range(self.height)] for _ in range(self.width)
+        ]
         return self.map_data
 
     def display_map(self):
+        # for row in range(self.height):
+        #     for col in range(self.width):
+        #         if self.map_data[col][row] == "#":
+        #             screen.blit(
+        #                 tilemap, (col * TILESIZE, row * TILESIZE), spr_dict["wall"]
+        #             )
+        #         elif self.map_data[col][row] == ".":
+        #             screen.blit(
+        #                 tilemap, (col * TILESIZE, row * TILESIZE), spr_dict["floor"]
+        #             )
         for row in range(self.height):
             for col in range(self.width):
-                if self.map_data[col][row] == "#":
-                    screen.blit(
-                        tilemap, (col * TILESIZE, row * TILESIZE), spr_dict["wall"]
-                    )
-                elif self.map_data[col][row] == ".":
-                    screen.blit(
-                        tilemap, (col * TILESIZE, row * TILESIZE), spr_dict["floor"]
-                    )
+                tile = self.map_data[col][row]
+                tile.draw(screen, col * TILESIZE, row * TILESIZE)
 
     def carve_room(self, room_rect):
+        floor_type = TileFactory.get_tile_type(".", spr_dict["floor"], True, True)
         for row in range(room_rect.y + 1, room_rect.bottom):
             for col in range(room_rect.x + 1, room_rect.right):
                 if (
                     0 <= col < self.width and 0 <= row < self.height
                 ):  # rule to not go out of bounds
-                    self.map_data[col][row] = "."
+                    # self.map_data[col][row] = "."
+                    self.map_data[col][row] = floor_type
 
     def carve_h_corridor(self, x1, x2, y):
+        floor_type = TileFactory.get_tile_type(".", spr_dict["floor"], True, True)
         for x in range(
             min(x1, x2), max(x1, x2) + 1
         ):  # range is from the lower x to the higher x
-            self.map_data[x][y] = "."
+            # self.map_data[x][y] = "."
+            self.map_data[x][y] = floor_type
 
     def carve_y_corridor(self, y1, y2, x):
+        floor_type = TileFactory.get_tile_type(".", spr_dict["floor"], True, True)
         for y in range(
             min(y1, y2), max(y1, y2) + 1
         ):  # range is from the lower y to the higher y
-            self.map_data[x][y] = "."
+            # self.map_data[x][y] = "."
+            self.map_data[x][y] = floor_type
 
     def generate_rooms(self, min_size, max_size):
         self.min_size = min_size
@@ -134,11 +147,47 @@ class GameMap:
                 # todo: place the player in the first room
 
 
-class Tile:
-    def __init__(self, glyph, sprite):
+class TileType:
+    def __init__(self, glyph, sprite, walkable: bool, transparent: bool):
         self.glyph = glyph
         self.sprite = sprite
+        self.walkable = walkable
+        self.transparent = transparent
 
+    def draw(self, surface, x, y):
+        surface.blit(tilemap, (x, y), self.sprite)
+
+
+class Tile:
+    def __init__(self, x, y, tile_type: TileType):
+        self.x = x
+        self.y = y
+        self.tile_type = tile_type
+
+
+class TileFactory:
+    _tile_types = {}
+
+    @classmethod
+    def get_tile_type(cls, glyph, sprite, walkable: bool, transparent: bool):
+        sprite_tuple = (
+            sprite.x,
+            sprite.y,
+            sprite.width,
+            sprite.height,
+        )  # in python a dictionary key must be immutable but pygame.Rect is mutable so we convert it to a tuple
+        key = (glyph, sprite_tuple, walkable, transparent)
+        if key not in cls._tile_types:
+            cls._tile_types[key] = TileType(glyph, sprite, walkable, transparent)
+        return cls._tile_types[key]
+
+
+# example usage:
+factory = TileFactory()
+floor_tile_type = factory.get_tile_type(".", spr_dict["floor"], True, True)
+wall_tile_type = factory.get_tile_type("#", spr_dict["wall"], False, False)
+
+factory = TileFactory()
 
 map = GameMap(int(screen_width / TILESIZE), int(screen_height / TILESIZE), 10)
 print(map.start_x, map.start_y)
